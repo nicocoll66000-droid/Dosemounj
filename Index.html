@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Suivi Injection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --primary: #4f46e5;
+            --secondary: #818cf8;
+            --success: #10b981;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* En-tête */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 25px;
+            border-radius: 24px;
+            color: white;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.2);
+            text-align: center;
+        }
+
+        .header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+        .header p { margin: 5px 0 0; opacity: 0.9; font-size: 0.9rem; }
+
+        /* Cartes de réglages */
+        .settings-card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 24px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .label { font-size: 0.8rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px; }
+        
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #f1f5f9;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--text);
+            box-sizing: border-box;
+            background: #f8fafc;
+        }
+
+        /* Résultat GÉANT */
+        .result-card {
+            background: white;
+            padding: 30px;
+            border-radius: 24px;
+            text-align: center;
+            border: 3px solid #e0e7ff;
+            margin-bottom: 20px;
+        }
+
+        .clics-badge {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+            display: block;
+        }
+
+        .clics-text { font-size: 1.2rem; font-weight: 600; color: var(--secondary); }
+
+        .price-pill {
+            display: inline-block;
+            background: #ecfdf5;
+            color: #059669;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 15px;
+        }
+
+        /* Bouton Enregistrer */
+        .btn {
+            width: 100%;
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:active { transform: scale(0.96); }
+
+        /* Historique */
+        .history { margin-top: 30px; }
+        .history h3 { font-size: 1rem; color: #64748b; margin-bottom: 12px; }
+        .history-item {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 16px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--success);
+        }
+        .hist-dose { font-weight: 700; font-size: 1rem; }
+        .hist-date { color: #94a3b8; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Ma Dose 💉</h1>
+        <p>Calculateur de clics intelligent</p>
+    </div>
+
+    <div class="settings-card">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+                <span class="label">Stylo</span>
+                <select id="stylo" onchange="update()">
+                    <option value="5">5 mg</option>
+                    <option value="7.5">7.5 mg</option>
+                    <option value="10" selected>10 mg</option>
+                    <option value="12.5">12.5 mg</option>
+                    <option value="15">15 mg</option>
+                </select>
+            </div>
+            <div>
+                <span class="label">Prix (€)</span>
+                <input type="number" id="prix" value="120" oninput="update()">
+            </div>
+        </div>
+        <div style="margin-top: 15px;">
+            <span class="label">🎯 Dose voulue (mg)</span>
+            <input type="number" id="target" value="2.5" step="0.1" oninput="update()">
+        </div>
+    </div>
+
+    <div class="result-card">
+        <span class="label">Régler la molette sur</span>
+        <span class="clics-badge" id="clics">--</span>
+        <span class="clics-text">CLICS</span>
+        <br>
+        <div class="price-pill" id="prixDose">-- € la dose</div>
+    </div>
+
+    <button class="btn" onclick="save()">✅ ENREGISTRER L'INJECTION</button>
+
+    <div class="history">
+        <h3>DERNIÈRES INJECTIONS</h3>
+        <div id="historyList"></div>
+    </div>
+</div>
+
+<script>
+function update() {
+    const s = parseFloat(document.getElementById('stylo').value);
+    const p = parseFloat(document.getElementById('prix').value) || 0;
+    const t = parseFloat(document.getElementById('target').value) || 0;
+    
+    const clics = Math.round((t * 240) / s);
+    const cost = (t * p) / s;
+
+    document.getElementById('clics').innerText = isNaN(clics) ? "--" : clics;
+    document.getElementById('prixDose').innerText = isNaN(cost) ? "-- €" : cost.toFixed(2) + " € la dose";
+}
+
+function save() {
+    const t = document.getElementById('target').value;
+    const date = new Date().toLocaleDateString('fr-FR', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'});
+    let h = JSON.parse(localStorage.getItem('inj_hist') || "[]");
+    h.unshift({t, date});
+    localStorage.setItem('inj_hist', JSON.stringify(h.slice(0, 5)));
+    render();
+}
+
+function render() {
+    const h = JSON.parse(localStorage.getItem('inj_hist') || "[]");
+    document.getElementById('historyList').innerHTML = h.map(i => `
+        <div class="history-item">
+            <span class="hist-dose">${i.t} mg</span>
+            <span class="hist-date">${i.date}</span>
+        </div>
+    `).join('');
+}
+
+update();
+render();
+</script>
+</body>
+</html>
+
